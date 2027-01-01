@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "code": "demo0001",
+  "title": "霧港圖書館（虛構範例）",
+  "description": "完全虛構的範例專案，用於測試匯入與查詢。",
+  "last_update_date": 0,
+  "last_cloud_sync_date": 0,
+  "last_cloud_sync_device": "",
+  "last_backup_date": 0,
+  "cover": "",
+  "statuses": [
+    {
+      "code": "s1",
+      "title": "定稿",
+      "color": 0,
+      "ranking": 0
+    },
+    {
+      "code": "s2",
+      "title": "草稿",
+      "color": 0,
+      "ranking": 1
+    }
+  ],
+  "categories": [
+    {
+      "code": "cat001",
+      "title": "人物",
+      "color": 0,
+      "ranking": 0,
+      "items": [
+        {
+          "code": "item001",
+          "title": "林霧",
+          "synopsis": "夜班管理員",
+          "text": "林霧在霧港圖書館值夜班，能聽見書頁自己翻動的聲音。她隨身帶著一枚銅鑰匙。",
+          "ranking": 0,
+          "status": "s1",
+          "item_names": [
+            {
+              "code": "n1",
+              "name": "霧姐",
+              "ranking": 0
+            }
+          ],
+          "item_notes": [
+            {
+              "ranking": 0,
+              "text": "怕黑，卻偏偏值夜班。"
+            }
+          ],
+          "item_relationships": [
+            {
+              "description": "同事",
+              "is_relevant": true,
+              "other_item": "item002",
+              "ranking": 0
+            }
+          ]
+        },
+        {
+          "code": "item002",
+          "title": "陳潮",
+          "synopsis": "修書匠",
+          "text": "陳潮負責修復被海水泡過的書，口頭禪是先晾乾再說。",
+          "ranking": 1,
+          "status": "s1"
+        }
+      ]
+    },
+    {
+      "code": "cat002",
+      "title": "地點",
+      "color": 0,
+      "ranking": 1,
+      "items": [
+        {
+          "code": "item003",
+          "title": "霧港圖書館",
+          "synopsis": "海邊的舊圖書館",
+          "text": "霧港圖書館建在防波堤旁，地下室有一扇沒有門把的銅門，銅鑰匙據說能開。",
+          "ranking": 0,
+          "status": "s1"
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "code": "scene001",
+      "title": "第一章 夜班",
+      "synopsis": "林霧接下夜班",
+      "text": "霧起的時候，林霧鎖上圖書館大門，銅鑰匙在口袋裡發燙。",
+      "ranking": 0,
+      "status": "s1",
+      "scene_items": [
+        {
+          "code": "item001"
+        },
+        {
+          "code": "item003"
+        }
+      ]
+    },
+    {
+      "code": "scene002",
+      "title": "第二章 銅門",
+      "synopsis": "地下室的門",
+      "text": "陳潮說銅門後面只有舊報紙。林霧不信，決定午夜再下去一次。",
+      "ranking": 1,
+      "status": "s2",
+      "scene_items": [
+        {
+          "code": "item001"
+        },
+        {
+          "code": "item002"
+        }
+      ]
+    },
+    {
+      "code": "scene003",
+      "title": "作者的話",
+      "synopsis": "",
+      "text": "謝謝閱讀這個虛構範例。",
+      "ranking": 2,
+      "status": "s1"
+    },
+    {
+      "code": "scene004",
+      "title": "NG 廢稿片段",
+      "synopsis": "",
+      "text": "這段不該被匯入查詢。",
+      "ranking": 3,
+      "status": "s2"
+    },
+    {
+      "code": "scene005",
+      "title": "空殼章節",
+      "synopsis": "",
+      "text": "",
+      "ranking": 4,
+      "status": "s2"
+    }
+  ],
+  "books": [
+    {
+      "code": "book001",
+      "title": "霧港圖書館",
+      "description": "",
+      "metadata": "{}",
+      "settings": "{}",
+      "ranking": 0,
+      "cover": "",
+      "sections": [
+        {
+          "code": "sec001",
+          "title": "上卷",
+          "ranking": 0,
+          "is_expanded": true,
+          "is_compiled": false,
+          "sections": [
+            {
+              "code": "sec002",
+              "title": "霧起",
+              "ranking": 0,
+              "is_expanded": true,
+              "is_compiled": false,
+              "section_scenes": [
+                {
+                  "code": "scene001",
+                  "ranking": 0
+                },
+                {
+                  "code": "scene002",
+                  "ranking": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "book_progresses": []
+    }
+  ]
+}

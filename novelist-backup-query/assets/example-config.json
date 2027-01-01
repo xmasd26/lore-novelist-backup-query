@@ -1,0 +1,49 @@
+{
+  "collections": [
+    {
+      "id": "settings",
+      "name": "設定卡",
+      "source": {
+        "zone": "plot",
+        "categories": "*"
+      }
+    },
+    {
+      "id": "chapters",
+      "name": "章節",
+      "source": {
+        "zone": "write",
+        "only_in_organize": true
+      }
+    },
+    {
+      "id": "other",
+      "name": "其他頁面",
+      "source": {
+        "zone": "write",
+        "not_in_organize": true
+      }
+    }
+  ],
+  "relations": {
+    "scene_items": true,
+    "item_relationships": true,
+    "section_scenes": true
+  },
+  "exclude": {
+    "markers": [
+      "NG",
+      "廢稿"
+    ],
+    "match_fields": [
+      "title",
+      "status",
+      "subtitle"
+    ],
+    "skip_empty": true
+  },
+  "duplicates": {
+    "key": "title",
+    "strategy": "keep-both"
+  }
+}
