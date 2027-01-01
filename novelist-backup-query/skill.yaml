@@ -1,0 +1,5 @@
+name: novelist_backup_query
+title: Novelist Backup Query
+description: Import a Novelist app backup (.nov) and answer keyword questions about the novel from the backup itself. Use when the user provides a .nov backup or asks where a character, setting, item, or phrase appears in their Novelist project, wants cards/chapters searched, or wants annotations and supplements kept in a portable file across AI tools.
+category: Writing
+include_in_prompt: true

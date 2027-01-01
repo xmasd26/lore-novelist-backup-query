@@ -48,9 +48,24 @@ python3 scripts/novelist_query.py viewer library.json --out viewer.html
 設定檔照 `references/configuration.md` 改成你的分類方式。
 更新備份時加 `--existing library.json` 做增量比對。
 
-作為 AI agent skill 使用：把 `novelist-backup-query/` 資料夾
-放進你的 AI 工具的 skills 目錄（各平台位置見下表），
-之後 AI 會依 `SKILL.md` 的流程先查備份再回答。
+作為 AI agent skill 使用：
+
+1. 在 GitHub 頁面點綠色 **Code** 按鈕 → **Download ZIP**，
+   解壓縮。裡面要用的就是 **`novelist-backup-query/`**
+   這個資料夾（`SKILL.md`、`scripts/`、`references/`、
+   `assets/` 都在裡面，不要只拿單一檔案）。
+2. 把整個 `novelist-backup-query/` 資料夾放進你的 AI 工具的
+   skills 目錄，各平台位置見下表。例如 Claude Code 放
+   `~/.claude/skills/novelist-backup-query/`，OpenCode 放
+   `~/.config/opencode/skills/novelist-backup-query/`。
+3. 用 Muse 的話不用自己找目錄：把這個 repo 的連結貼給你的
+   Muse，說「幫我安裝這個 Skill」，它會把資料夾放進它自己
+   工作區的 `~/workspace/custom-skills/novelist-backup-query/`
+   （`SKILL.md` 與 `skill.yaml` 都要保留）。手機、平板上
+   直接這樣講就可以，不用搬檔案。
+4. 之後把你的 `.nov` 備份交給 AI（本機型工具給路徑、
+   雲端型上傳附件，限制見下表），AI 會依 `SKILL.md` 的流程
+   先查備份再回答。
 
 ## 平台相容性（官方文件查證，2027-01-01）
 
@@ -59,6 +74,7 @@ python3 scripts/novelist_query.py viewer library.json --out viewer.html
 
 | 平台 | Skill 入口 | 腳本 | 讀 .nov | 狀態 |
 |---|---|---|---|---|
+| Muse | 把 repo 連結貼給 Muse 說「幫我安裝」，它放進自己工作區 `~/workspace/custom-skills/` | Muse 工作區執行 | 上傳備份或由 Muse 讀取 | 作者本人使用中 |
 | Claude Code | `~/.claude/skills/` 或專案 `.claude/skills/` | 本機執行（權限提示） | 本機路徑可讀，建議放專案目錄 | 文件支援，未實測 |
 | OpenAI Codex | `.agents/skills/` 或 `$HOME/.agents/skills/` | 本機執行（sandbox） | 放 workspace 內最明確 | 文件支援，未實測 |
 | ChatGPT 本體 | 官方只列 Business／Enterprise／Healthcare／Edu | 官方未明寫執行環境 | `.nov` 未列為支援格式 | 個人方案未見官方支援 |
@@ -79,13 +95,19 @@ python3 scripts/novelist_query.py viewer library.json --out viewer.html
 - 本工具只用 Python 標準函式庫，沙箱型平台不需安裝套件；
   但沙箱是否有 Python 3 仍屬各平台環境，未逐一實測。
 
-官方文件來源：agentskills.io/specification、
-code.claude.com/docs/en/skills、learn.chatgpt.com/docs/build-skills、
-help.openai.com（Skills in ChatGPT）、
-support.google.com/gemini（Skills 上傳說明）、
-geminicli.com/docs/cli/creating-skills、
-learn.microsoft.com/en-us/plugins/build-copilot-chat-skills、
-docs.github.com（Copilot add skills）、opencode.ai/docs/skills。
+官方文件來源（2027-01-01 查證，各平台可能更新，
+以官方文件現行內容為準）：
+
+- [Agent Skills 規格](https://agentskills.io/specification)
+- [Claude Code Skills](https://code.claude.com/docs/en/skills)
+- [OpenAI：Build skills](https://developers.openai.com/plugins/build/skills)
+- [Gemini CLI：Creating skills](https://geminicli.com/docs/cli/creating-skills)
+- [Microsoft 365 Copilot Chat Skills](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills)
+- [GitHub Copilot：Adding agent skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)
+- [OpenCode Skills](https://opencode.ai/docs/skills)
+- ChatGPT 本體、Gemini app、Copilot 個人版的入口與限制
+  依各官方說明中心（help.openai.com、support.google.com/gemini）
+  當日內容整理，未逐平台實測。
 
 ## 關於 .nov 格式
 
