@@ -1,6 +1,6 @@
 ---
 name: novelist-backup-query
-description: Import a Novelist app backup (.nov) and answer keyword questions about the novel from the backup itself. Use when the user provides a .nov backup or asks where a character, setting, item, or phrase appears in their Novelist project, wants cards/chapters searched, or wants annotations and supplements kept in a portable file across AI tools.
+description: Import a Novelist app backup (.nov) and answer keyword questions about the novel from the backup itself. Use when the user provides a .nov backup or asks where a character, setting, item, or phrase appears in their Novelist project, wants cards/chapters searched, wants annotations and supplements kept in a portable file across AI tools, wants a single-file offline HTML query tool, or wants that offline tool packaged as an Android APK.
 ---
 
 # Novelist Backup Query
@@ -52,14 +52,23 @@ python3 scripts/novelist_query.py annotations-export annotations.json \
 
 The format is specified in `references/exchange-format.md`. Key properties: stable ids that do not depend on import order, per-entry fingerprints, timestamps, deterministic canonical export — importing and re-exporting an unchanged file produces byte-identical output, so the file can move between AI tools.
 
-## Viewer
+## Offline HTML tool
+
+One Skill covers all layers; the user decides how far to go: AI-assisted query, offline HTML, APK. Which layer is reachable depends on the platform — a chat-only AI can usually deliver the HTML file, while an agent that can run local commands can also package the APK. State platform limits plainly instead of pretending.
 
 ```bash
+python3 scripts/novelist_query.py offline <backup.nov> \
+  --config <config.json> [--annotations annotations.json] --out index.html
+# or from an existing library:
 python3 scripts/novelist_query.py viewer library.json \
-  [--annotations annotations.json] --out viewer.html
+  [--annotations annotations.json] [--config <config.json>] --out index.html
 ```
 
-Produces one self-contained HTML file: keyword search, horizontally scrolling collection chips with hit counts (hit collections are highlighted), expandable cards, previous/next navigation, and the supplement layer shown distinctly from the original text.
+Collection names are decided here, at the AI layer, and embedded in the file. The result is one self-contained HTML file: keyword search with highlighted snippets, horizontally scrolling collection chips with hit counts (hit collections are highlighted, zero-hit collections still shown), expandable cards, previous/next navigation, and the supplement layer shown distinctly from the original text. The offline tool can import a newer .nov backup in the browser and rebuild its cards with the embedded configuration, so the user can update data without returning to the AI; updated data persists in local storage on that device. It can also import and export annotation/supplement packs in the exchange format.
+
+## Package as Android APK
+
+Follow `references/apk-packaging.md` and the template in `assets/android/`: JDK 17 plus Android SDK (platform 34, build-tools 34.0.0), then `HTML=index.html OUT=<name>.apk bash assets/android/build-apk.sh`. The APK is fully offline with no INTERNET permission. iOS is not supported. Warn about test vs release signing keys before building: a lost release key means new versions cannot overwrite-update.
 
 ## Privacy rules
 
