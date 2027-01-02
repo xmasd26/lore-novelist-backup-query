@@ -6,7 +6,7 @@
 
 安裝本 Skill 可由 AI 進行額外的標記與補充，不影響備份檔原文，可匯出成獨立檔，在不同 AI 工具之間沿用。
 
-> English summary: An Agent Skills–compatible skill that imports a Novelist app backup (`.nov`), searches plot cards and chapters by keyword, and keeps annotations/supplements in a portable, deterministic JSON layer. Python 3 standard library only; no database. Unofficial; not affiliated with Novelist.
+> An agent skill that imports a Novelist app backup (.nov), searches plot cards and chapters by keyword, and keeps annotations and supplements in a portable JSON layer. This is an unofficial skill, not affiliated with Novelist.
 
 ## 這是什麼
 
