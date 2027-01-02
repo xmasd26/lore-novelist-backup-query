@@ -97,8 +97,8 @@ python3 scripts/novelist_query.py viewer library.json --out viewer.html
 
 ## 開發日誌
 
-- 2027-01-01：首個公開版。
-- 2027-01-02：加入離線版與 Android APK 打包。
+- 2027-01-01：v1.0.0 首個公開版。
+- 2027-01-02：v2.0.0 加入離線版與 Android APK 打包。
 
 ## 關於 .nov 格式
 
