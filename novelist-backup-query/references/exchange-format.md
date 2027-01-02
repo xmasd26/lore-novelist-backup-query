@@ -31,7 +31,7 @@
 
 ### Relation
 
-`{"id", "type", "from", "to", "label"}`，type 為 `scene-item`（場景引用元素）、`item-relationship`（元素間關係，另有 `relevant` 布林值）、`section-scene`（章節結構包含場景）。from / to 皆為 card id。關聯是否匯入由使用者設定決定。
+`{"id", "type", "from", "to", "label"}`，type 為`scene-item`（場景引用元素）、`item-relationship`（元素間關係，另有 `relevant` 布林值）、`section-scene`（章節結構包含場景）。from / to 皆為 card id。關聯是否匯入由使用者設定決定。
 
 ## 2. Annotations 格式（標記與補充層）
 
@@ -88,7 +88,7 @@
 - 兩邊都有且指紋相同 → 視為同一筆，不產生衝突。
 - 兩邊都有但指紋不同 → 衝突，依策略處理：
   - `newer`（預設）：`updated_at` 較新者勝；時間相同時以指紋字典序較大者勝，確保任何工具合併結果一致。
-  - `keep-both`：兩筆都保留，後到的一筆 id 改為 `<原 id>-<其指紋前 8 碼>`。
+  - `keep-both`：兩筆都保留，後到的一筆 id 改為`<原 id>-<其指紋前 8 碼>`。
   - `fail`：中止合併並回報衝突 id，由使用者決定。
 
 ## 6. 增量匯入
