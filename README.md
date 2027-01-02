@@ -45,7 +45,7 @@ AI：
 | Claude | Free／Pro／Max／Ultra／Team／Enterprise 可在 Customize > Skills 上傳自己的 Skill（需開啟 Code execution and file creation；Enterprise 需組織管理員啟用） | [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
 | Copilot | Skills 只給 Microsoft Copilot (Premium)，免費／Copilot Chat (Basic) 沒有 Skill 入口；Premium 才有上傳 SKILL.md／zip | [Create and edit skills with Copilot](https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot)、[Build Skills for Microsoft 365 Copilot Chat](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills) |
 | Gemini | Gemini web app Skills 頁上傳 SKILL.md／資料夾／zip（總計 100 MB／100 檔，SKILL.md 上限 10 MB）；手機 app 可用、不可上傳匯入 | [Create & manage skills for Gemini Apps](https://support.google.com/gemini/answer/17094296?hl=en&co=GENIE.Platform%3DAndroid) |
-| Grok | 官方 Skills 文件目前是 Grok Build（原 Cursor）的 Agent Skills（見下方 Cursor）；Grok 聊天本體未查到上傳 Skill 的官方入口 | [Skills · Grok Help](https://grok.com/help/customization/skills) |
+| Grok | 官方 Skills 文件目前是 Grok Build（原 Cursor）的 Agent Skills（見下方 Grok Build）；Grok 聊天本體未查到上傳 Skill 的官方入口 | [Skills · Grok Help](https://grok.com/help/customization/skills) |
 | Muse | 把 repo 連結貼給 Muse，說「幫我安裝這個 Skill」，它放進自己工作區 `~/workspace/custom-skills/novelist-backup-query/`；手機、平板直接這樣講即可 | — |
 
 AI Agent：
@@ -54,12 +54,12 @@ AI Agent：
 | --- | --- | --- |
 | Claude Code | 放 `~/.claude/skills/novelist-backup-query/` 或專案 `.claude/skills/novelist-backup-query/` | [Extend Claude with skills](https://code.claude.com/docs/en/skills) |
 | Codex | 放專案 `.agents/skills/novelist-backup-query/` 或 `$HOME/.agents/skills/novelist-backup-query/` | [Skills – Plugins](https://developers.openai.com/plugins/concepts/skills) |
-| Cursor | 放專案 `.cursor/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.cursor/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/`（Cursor 現為 Grok Build，資料夾名不變） | [Agent skills](https://docs.grok.com/build/agents-window/skills) |
 | Gemini CLI | 放專案 `.gemini/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.gemini/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/` | [Agent Skills | Gemini CLI](https://geminicli.com/docs/cli/skills/) |
 | GitHub Copilot | 放專案 `.github/skills/novelist-backup-query/`（或 `.claude/skills/`、`.agents/skills/`），個人用 `~/.copilot/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/` | [Adding agent skills for GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| Grok Build（原 Cursor，2026-11-30 改名；Windows／Mac／Linux 桌面版） | 放專案 `.cursor/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.cursor/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/`（.cursor 資料夾名不變） | [Agent skills](https://docs.grok.com/build/agents-window/skills) |
 | OpenCode | 放專案 `.opencode/skills/novelist-backup-query/`，個人用 `~/.config/opencode/skills/novelist-backup-query/`（亦讀 `.claude/skills/`、`.agents/skills/`） | [Skills | OpenCode](https://opencode.ai/docs/skills) |
 
-本 Skill 需要執行 Python 3 腳本（標準函式庫即可）並讀取本機 `.nov` 備份檔：本機型 AI Agent（Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode）官方文件都支援本機目錄與腳本執行；雲端型 AI（ChatGPT、Claude、Copilot、Gemini）多為沙箱執行、無網路，附件清單未列 `.nov`，改名 `.json`／`.txt` 上傳是未驗證的繞法，沙箱是否有 Python 3 也未逐一實測。
+本 Skill 需要執行 Python 3 腳本（標準函式庫即可）並讀取本機 `.nov` 備份檔：本機型 AI Agent（Claude Code、Codex、Gemini CLI、GitHub Copilot、Grok Build、OpenCode）官方文件都支援本機目錄與腳本執行；雲端型 AI（ChatGPT、Claude、Copilot、Gemini）多為沙箱執行、無網路，附件清單未列 `.nov`，改名 `.json`／`.txt` 上傳是未驗證的繞法，沙箱是否有 Python 3 也未逐一實測。
 
 ### 實測
 
@@ -94,4 +94,4 @@ python3 -m unittest discover -s tests -v
 
 ## 授權
 
-PolyForm Noncommercial License 1.0.0：可免費使用、修改與分享，但**不得用於商業用途或販售營利**；散布時須保留版權與授權聲明。全文見 `LICENSE`。
+MIT License，見 [LICENSE](LICENSE)。
