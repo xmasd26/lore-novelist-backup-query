@@ -7,9 +7,9 @@
 ## 這是什麼
 
 - **一本書一套**：一個專案一個 library 檔，資料不混。
-- **三區來源自訂**：plot（元素卡）／write（場景正文）／organize（章節結構）各取哪些、叫什麼分類名、怎麼關聯，全部在設定檔決定，沒有寫死的分類規則。
+- **三區來源自訂**：plot（元素卡）／write（場景正文）／ organize（章節結構）各取哪些、叫什麼分類名、怎麼關聯，全部在設定檔決定，沒有寫死的分類規則。
 - **查詢行為**：全文關鍵字搜尋，只顯示命中卡片，未命中分類顯示 0 筆；附單檔 HTML 檢視器（分類列橫向捲動、命中分類填底色加筆數、卡片展開看全文、上下篇跳相鄰篇）。
-- **原始與補充分層**：AI 補充與使用者標記存在獨立的 annotations 檔，檢視器中以不同底色標示，不混進原文。
+- **原始與補充分層**：AI 補充與使用者標記存在獨立的annotations 檔，檢視器中以不同底色標示，不混進原文。
 - **增量匯入**：指紋比對，只處理新增／更正，保留既有標記與手動歸位。空殼章節跳過；排除標記字樣由使用者自訂。
 - **重複處理四選一**：二取一（pick-first／pick-last）、二者合併（merge）、最新者刷為定稿（latest）、二者並存（keep-both，可並存不同分類）。
 - **跨 AI 交換格式**：穩定 id、指紋、時間戳、衝突規則與正規化匯出寫成公開規格（`novelist-backup-query/references/exchange-format.md`）。無相異處時匯出檔逐位元組相同。
@@ -29,47 +29,47 @@ python3 scripts/novelist_query.py viewer library.json --out viewer.html
 
 換成自己的備份：把 `assets/example.nov` 換成你的 `.nov`，設定檔照 `references/configuration.md` 改成你的分類方式。更新備份時加 `--existing library.json` 做增量比對。
 
-作為 AI agent skill 使用：
+作為 AI agent skill 使用：把 `novelist-backup-query/` 資料夾放進你的 AI 工具的 skills 目錄（各平台位置見下表），之後 AI 會依 `SKILL.md` 的流程先查備份再回答。
 
-1. 在 GitHub 頁面點綠色 **Code** 按鈕 → **Download ZIP**，解壓縮。裡面要用的就是 **`novelist-backup-query/`** 這個資料夾（`SKILL.md`、`scripts/`、`references/`、`assets/` 都在裡面，不要只拿單一檔案）。
-2. 把整個 `novelist-backup-query/` 資料夾放進你的 AI 工具的 skills 目錄，各平台位置見下表。例如 Claude Code 放 `~/.claude/skills/novelist-backup-query/`，OpenCode 放 `~/.config/opencode/skills/novelist-backup-query/`。
-3. 用 Muse 的話不用自己找目錄：把這個 repo 的連結貼給你的 Muse，說「幫我安裝這個 Skill」，它會把資料夾放進它自己工作區的 `~/workspace/custom-skills/novelist-backup-query/`（`SKILL.md` 與 `skill.yaml` 都要保留）。手機、平板上直接這樣講就可以，不用搬檔案。
-4. 之後把你的 `.nov` 備份交給 AI（本機型工具給路徑、雲端型上傳附件，限制見下表），AI 會依 `SKILL.md` 的流程先查備份再回答。
+## 平台清單
 
-## 平台相容性（官方文件查證，2027-01-01）
+### 官方文件說明（查證日期：2027-01-02）
 
-下表依各平台**官方文件**整理，**尚未逐平台實測**；「文件支援」不等於保證在你的帳號可用。實測後會更新此表。
+以下依各平台官方文件整理安裝入口與付費條件，官方文件支援不等於已實測，未實測的平台不保證在你的帳號可用。先列 AI，再列 AI Agent，各組內依字母序；Copilot 不分個人／企業，付費條件註在欄內。要用的就是 `novelist-backup-query/` 資料夾，整個放進或上傳，不要只拿單一檔案（平台只收單檔時除外）。
 
-| 平台 | Skill 入口 | 腳本 | 讀 .nov | 狀態 |
-|---|---|---|---|---|
-| Muse | 把 repo 連結貼給 Muse 說「幫我安裝」，它放進自己工作區 `~/workspace/custom-skills/` | Muse 工作區執行 | 上傳備份或由 Muse 讀取 | 作者本人使用中 |
-| Claude Code | `~/.claude/skills/` 或專案 `.claude/skills/` | 本機執行（權限提示） | 本機路徑可讀，建議放專案目錄 | 文件支援，未實測 |
-| OpenAI Codex | `.agents/skills/` 或 `$HOME/.agents/skills/` | 本機執行（sandbox） | 放 workspace 內最明確 | 文件支援，未實測 |
-| ChatGPT 本體 | 官方只列 Business／Enterprise／Healthcare／Edu | 官方未明寫執行環境 | `.nov` 未列為支援格式 | 個人方案未見官方支援 |
-| Gemini app | web 上傳 SKILL.md／資料夾／zip（100 MB／100 檔）；手機 app 可用、不可匯入 | .py／.sh／.js，無網路 | 附件上傳，`.nov` 未列支援 | 文件支援，未實測 |
-| Gemini CLI | `~/.gemini/skills/` 等本機目錄 | 本機執行（需核准） | 本機路徑可讀 | 文件支援，未實測；未付費層已轉 Antigravity CLI，其相容性未查 |
-| Copilot 個人版 | 查不到官方 skill 入口 | — | 附件清單無 `.nov` | 未見官方支援／待查 |
-| Microsoft 365 Copilot Chat | 上傳 SKILL.md／zip，限 Premium | 沙箱執行，無網路、不可裝套件 | 上傳／雲端檔，`.nov` 未列支援、本機路徑不支援 | 文件支援，待實測 |
-| GitHub Copilot | `.github/skills/` 等本機目錄 | 本機執行（權限確認） | 本機路徑可讀 | 文件支援，未實測 |
-| OpenCode | `~/.config/opencode/skills/` 等或 HTTP catalog | 經 bash 工具執行 | 本機路徑可讀 | 文件支援，未實測 |
+AI：
 
-注意：
+| 平台 | 安裝（官方文件） | 官方連結 |
+| --- | --- | --- |
+| ChatGPT | Skills 只給 Business／Enterprise／Healthcare／Edu，個人方案未見官方支援；入口在側欄 Plugins → Skills 分頁，可建立或上傳 | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
+| Claude | Free／Pro／Max／Ultra／Team／Enterprise 可在 Customize > Skills 上傳自己的 Skill（需開啟 Code execution and file creation；Enterprise 需組織管理員啟用） | [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
+| Copilot | Skills 只給 Microsoft Copilot (Premium)，免費／Copilot Chat (Basic) 沒有 Skill 入口；Premium 才有上傳 SKILL.md／zip | [Create and edit skills with Copilot](https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot)、[Build Skills for Microsoft 365 Copilot Chat](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills) |
+| Gemini | Gemini web app Skills 頁上傳 SKILL.md／資料夾／zip（總計 100 MB／100 檔，SKILL.md 上限 10 MB）；手機 app 可用、不可上傳匯入 | [Create & manage skills for Gemini Apps](https://support.google.com/gemini/answer/17094296?hl=en&co=GENIE.Platform%3DAndroid) |
+| Grok | 官方 Skills 文件目前是 Grok Build（原 Cursor）的 Agent Skills（見下方 Cursor）；Grok 聊天本體未查到上傳 Skill 的官方入口 | [Skills · Grok Help](https://grok.com/help/customization/skills) |
+| Muse | 把 repo 連結貼給 Muse，說「幫我安裝這個 Skill」，它放進自己工作區 `~/workspace/custom-skills/novelist-backup-query/`；手機、平板直接這樣講即可 | — |
 
-- 雲端入口（Gemini app、Copilot、ChatGPT）的附件支援清單都沒有 `.nov`。把副檔名改成 `.json`／`.txt` 再上傳是可能的繞法，但**未驗證**，不保證可用。
-- 本機型工具（Claude Code、Codex、OpenCode、GitHub Copilot、Gemini CLI）以路徑讀檔，不受附件清單限制。
-- 本工具只用 Python 標準函式庫，沙箱型平台不需安裝套件；但沙箱是否有 Python 3 仍屬各平台環境，未逐一實測。
+AI Agent：
 
-官方文件來源（2027-01-01 查證，各平台可能更新，以官方文件現行內容為準）：
+| 平台 | 安裝（官方文件） | 官方連結 |
+| --- | --- | --- |
+| Claude Code | 放 `~/.claude/skills/novelist-backup-query/` 或專案 `.claude/skills/novelist-backup-query/` | [Extend Claude with skills](https://code.claude.com/docs/en/skills) |
+| Codex | 放專案 `.agents/skills/novelist-backup-query/` 或 `$HOME/.agents/skills/novelist-backup-query/` | [Skills – Plugins](https://developers.openai.com/plugins/concepts/skills) |
+| Cursor | 放專案 `.cursor/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.cursor/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/`（Cursor 現為 Grok Build，資料夾名不變） | [Agent skills](https://docs.grok.com/build/agents-window/skills) |
+| Gemini CLI | 放專案 `.gemini/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.gemini/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/` | [Agent Skills | Gemini CLI](https://geminicli.com/docs/cli/skills/) |
+| GitHub Copilot | 放專案 `.github/skills/novelist-backup-query/`（或 `.claude/skills/`、`.agents/skills/`），個人用 `~/.copilot/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/` | [Adding agent skills for GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| OpenCode | 放專案 `.opencode/skills/novelist-backup-query/`，個人用 `~/.config/opencode/skills/novelist-backup-query/`（亦讀 `.claude/skills/`、`.agents/skills/`） | [Skills | OpenCode](https://opencode.ai/docs/skills) |
 
-- [Agent Skills 規格](https://agentskills.io/specification)
-- [Claude Code Skills](https://code.claude.com/docs/en/skills)
-- [OpenAI：Build skills](https://developers.openai.com/plugins/build/skills)
-- [Gemini CLI：Creating skills](https://geminicli.com/docs/cli/creating-skills)
-- [Microsoft 365 Copilot Chat Skills](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills)
-- [GitHub Copilot：Adding agent skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)
-- [OpenCode Skills](https://opencode.ai/docs/skills)
-- ChatGPT 本體、Gemini app、Copilot 個人版的入口與限制依各官方說明中心（help.openai.com、support.google.com/gemini）當日內容整理，未逐平台實測。
+本 Skill 需要執行 Python 3 腳本（標準函式庫即可）並讀取本機 `.nov` 備份檔：本機型 AI Agent（Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode）官方文件都支援本機目錄與腳本執行；雲端型 AI（ChatGPT、Claude、Copilot、Gemini）多為沙箱執行、無網路，附件清單未列 `.nov`，改名 `.json`／`.txt` 上傳是未驗證的繞法，沙箱是否有 Python 3 也未逐一實測。
 
+### 實測
+
+目前實測只列 Muse，其他平台之後實測再往下補，不列一排尚未實測。
+
+- Muse：2027-01-01 套件測試：虛構範例《霧港圖書館》單元測試 12 項全過（匯入、去重四策略、增量匯入、關鍵字查詢、註解跨 AI 交換 byte-identical、衝突處理、HTML 檢視器），CLI smoke test 通過；這是套件測試，不等於其他 AI 實測。
+
+## 開發日誌
+
+- 2027-01-01 套件測試：虛構範例《霧港圖書館》單元測試 12 項全過（匯入、去重四策略、增量匯入、關鍵字查詢、註解跨 AI 交換 byte-identical、衝突處理、HTML 檢視器），CLI smoke test 通過；這是套件測試，不等於其他 AI 實測。
 ## 關於 .nov 格式
 
 Novelist 官方未公開備份檔格式規格。本工具的解析來自實際備份檔的結構觀察，可能隨 app 版本改變而失效；遇到解析失敗請附上（去除內容後的）結構資訊回報。本工具與 Novelist 及其開發者無關。
@@ -94,4 +94,4 @@ python3 -m unittest discover -s tests -v
 
 ## 授權
 
-PolyForm Noncommercial License 1.0.0：免費使用、修改與分享，但**不得用於商業用途或販售營利**；散布時須保留版權與授權聲明。全文見 [LICENSE](LICENSE)。
+PolyForm Noncommercial License 1.0.0：可免費使用、修改與分享，但**不得用於商業用途或販售營利**；散布時須保留版權與授權聲明。全文見 `LICENSE`。
