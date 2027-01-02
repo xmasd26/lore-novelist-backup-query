@@ -4,38 +4,36 @@
 
 使用者可輸入關鍵字讓 AI 搜尋，AI 列出所有命中卡片／章節與含關鍵字的片段，在對話中回報結果。
 
-安裝本 Skill 可由 AI 進行額外的標記與補充，不影響備份檔原文，可匯出成獨立檔，在不同 AI 工具之間沿用。
+安裝本 Skill 可由 AI 進行額外的標記與補充，不影響備份檔原文，可匯出成獨立檔，在不同 AI 工具之間沿用。需要離線查詢時，可產出單檔 HTML 離線版，或打包成 Android APK 安裝檔（iOS 不適用）。
 
 > An agent skill that imports a Novelist app backup (.nov), searches plot cards and chapters by keyword, and keeps annotations and supplements in a portable JSON layer. This is an unofficial skill, not affiliated with Novelist.
 
-## 這是什麼
+## 一、AI 輔助寫作
 
 - **一本書一套**：一個專案一個 library 檔，資料不混。
-- **三區來源自訂**：plot（元素卡）／write（場景正文）／ organize（章節結構）各取哪些、叫什麼分類名、怎麼關聯，全部在設定檔決定，沒有寫死的分類規則。
-- **查詢行為**：全文關鍵字搜尋，只顯示命中卡片，未命中分類顯示 0 筆；附單檔 HTML 檢視器（分類列橫向捲動、命中分類填底色加筆數、卡片展開看全文、上下篇跳相鄰篇）。
-- **原始與補充分層**：AI 補充與使用者標記存在獨立的annotations 檔，檢視器中以不同底色標示，不混進原文。
+- **三區來源自訂**：plot（元素卡）／write（場景正文）／organize（章節結構）各取哪些、叫什麼分類名、怎麼關聯，全部在設定檔決定，沒有寫死的分類規則。
+- **查詢行為**：全文關鍵字搜尋，只顯示命中卡片，未命中分類顯示 0 筆；結果在對話中回報，本 Skill 沒有操作介面。
+- **原始與補充分層**：AI 補充與使用者標記存在獨立的 annotations 檔，以不同底色標示，不混進原文。
 - **增量匯入**：指紋比對，只處理新增／更正，保留既有標記與手動歸位。空殼章節跳過；排除標記字樣由使用者自訂。
 - **重複處理四選一**：二取一（pick-first／pick-last）、二者合併（merge）、最新者刷為定稿（latest）、二者並存（keep-both，可並存不同分類）。
 - **跨 AI 交換格式**：穩定 id、指紋、時間戳、衝突規則與正規化匯出寫成公開規格（`novelist-backup-query/references/exchange-format.md`）。無相異處時匯出檔逐位元組相同。
 
-## 快速開始
+## 二、離線查詢
 
-需求：Python 3（標準函式庫即可，無需安裝套件）。
+需要沒有 AI 時也能查，可產出離線版：
 
-```bash
-cd novelist-backup-query
-# 用虛構範例驗證工具可用
-python3 scripts/novelist_query.py import assets/example.nov \
-  --config assets/example-config.json --out library.json
-python3 scripts/novelist_query.py search library.json 銅鑰匙
-python3 scripts/novelist_query.py viewer library.json --out viewer.html
-```
+- **單檔 HTML**：關鍵字搜尋與命中片段標示、分類列橫向捲動、命中分類填底色加筆數、卡片展開看全文、上下篇跳相鄰篇、補充層分色。分類名稱在 AI 這層先定好，設定內嵌進檔案。
+- **自行更新**：離線版內建匯入新備份，使用者在瀏覽器端匯入新的 .nov 即可更新資料，存裝置本機，不必回 AI 重產；標記與補充保留。
+- **標記／補充包**：離線版可匯入與匯出標記／補充包，格式與 AI 層相同。
+- **Android APK**：可把離線版打包成 Android APK 安裝檔（iOS 不適用），無網路權限，資料只存裝置本機。打包步驟見 `novelist-backup-query/references/apk-packaging.md`。
 
-換成自己的備份：把 `assets/example.nov` 換成你的 `.nov`，設定檔照 `references/configuration.md` 改成你的分類方式。更新備份時加 `--existing library.json` 做增量比對。
+## 三、平台限制
 
-作為 AI agent skill 使用：把 `novelist-backup-query/` 資料夾放進你的 AI 工具的 skills 目錄（各平台位置見下表），之後 AI 會依 `SKILL.md` 的流程先查備份再回答。
+功能都包在本 Skill 內，用到哪一層由使用者決定；做不到哪一層是 AI 平台的限制：
 
-## 平台清單
+- 聊天版 AI（網頁／手機 app）只能產出 HTML 檔，無法打包 APK。
+- AI Agent（能在本機執行程式的工具）可產出離線版並打包 APK。
+- 離線 HTML 檔在 iOS 瀏覽器可開啟查詢；APK 為 Android 專屬，iOS 不適用。
 
 ### 官方文件說明（查證日期：2027-01-02）
 
@@ -58,29 +56,57 @@ AI Agent：
 | --- | --- | --- |
 | Claude Code | 放 `~/.claude/skills/novelist-backup-query/` 或專案 `.claude/skills/novelist-backup-query/` | [Extend Claude with skills](https://code.claude.com/docs/en/skills) |
 | Codex | 放專案 `.agents/skills/novelist-backup-query/` 或 `$HOME/.agents/skills/novelist-backup-query/` | [Skills – Plugins](https://developers.openai.com/plugins/concepts/skills) |
-| Gemini CLI | 放專案 `.gemini/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.gemini/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/` | [Agent Skills | Gemini CLI](https://geminicli.com/docs/cli/skills/) |
+| Gemini CLI | 放專案 `.gemini/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.gemini/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/` | [Agent Skills \| Gemini CLI](https://geminicli.com/docs/cli/skills/) |
 | GitHub Copilot | 放專案 `.github/skills/novelist-backup-query/`（或 `.claude/skills/`、`.agents/skills/`），個人用 `~/.copilot/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/` | [Adding agent skills for GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
 | Grok Build（原 Cursor，2026-11-30 改名；Windows／Mac／Linux 桌面版） | 放專案 `.cursor/skills/novelist-backup-query/` 或 `.agents/skills/novelist-backup-query/`，個人用 `~/.cursor/skills/novelist-backup-query/` 或 `~/.agents/skills/novelist-backup-query/`（.cursor 資料夾名不變） | [Agent skills](https://docs.grok.com/build/agents-window/skills) |
-| OpenCode | 放專案 `.opencode/skills/novelist-backup-query/`，個人用 `~/.config/opencode/skills/novelist-backup-query/`（亦讀 `.claude/skills/`、`.agents/skills/`） | [Skills | OpenCode](https://opencode.ai/docs/skills) |
+| OpenCode | 放專案 `.opencode/skills/novelist-backup-query/`，個人用 `~/.config/opencode/skills/novelist-backup-query/`（亦讀 `.claude/skills/`、`.agents/skills/`） | [Skills \| OpenCode](https://opencode.ai/docs/skills) |
 
 本 Skill 需要執行 Python 3 腳本（標準函式庫即可）並讀取本機 `.nov` 備份檔：本機型 AI Agent（Claude Code、Codex、Gemini CLI、GitHub Copilot、Grok Build、OpenCode）官方文件都支援本機目錄與腳本執行；雲端型 AI（ChatGPT、Claude、Copilot、Gemini）多為沙箱執行、無網路，附件清單未列 `.nov`，改名 `.json`／`.txt` 上傳是未驗證的繞法，沙箱是否有 Python 3 也未逐一實測。
 
 ### 實測
 
-目前實測只列 Muse，其他平台之後實測再往下補，不列一排尚未實測。
+目前實測只列 Muse，其他平台待測試，實測後再往下補，不列一排尚未實測。
 
 - Muse：2027-01-01 套件測試：虛構範例《霧港圖書館》單元測試 12 項全過（匯入、去重四策略、增量匯入、關鍵字查詢、註解跨 AI 交換 byte-identical、衝突處理、HTML 檢視器），CLI smoke test 通過；這是套件測試，不等於其他 AI 實測。
 
+## 快速開始
+
+1. 安裝：把本 repo 連結貼給你的 AI，說「幫我安裝這個 Skill」（各平台入口見上方平台清單）。
+
+```
+https://github.com/xmasd26/lore-novelist-backup-query 幫我安裝這個 Skill
+```
+
+2. 匯入：把 Novelist 備份檔（.nov）交給 AI，說「匯入這個備份」，AI 建好卡片庫後即可查詢；分類方式照 `references/configuration.md` 在設定檔決定。
+3. 使用：AI 輔助寫作時會先查設定再生成；也可輸入關鍵字讓 AI 搜尋。需要離線查詢時，叫 AI 產出離線版 HTML，或打包 Android APK。
+
+需求：Python 3（標準函式庫即可，無需安裝套件）。
+
+AI Agent 使用者可直接執行：
+
+```bash
+cd novelist-backup-query
+# 用虛構範例驗證工具可用
+python3 scripts/novelist_query.py import assets/example.nov \
+  --config assets/example-config.json --out library.json
+python3 scripts/novelist_query.py search library.json 銅鑰匙
+python3 scripts/novelist_query.py viewer library.json --out viewer.html
+```
+
+換成自己的備份：把 `assets/example.nov` 換成你的 `.nov`，設定檔照 `references/configuration.md` 改成你的分類方式。更新備份時加 `--existing library.json` 做增量比對。
+
 ## 開發日誌
 
-- 2027-01-01 套件測試：虛構範例《霧港圖書館》單元測試 12 項全過（匯入、去重四策略、增量匯入、關鍵字查詢、註解跨 AI 交換 byte-identical、衝突處理、HTML 檢視器），CLI smoke test 通過；這是套件測試，不等於其他 AI 實測。
+- 2027-01-01：首個公開版。
+- 2027-01-02：加入離線版與 Android APK 打包。
+
 ## 關於 .nov 格式
 
 Novelist 官方未公開備份檔格式規格。本工具的解析來自實際備份檔的結構觀察，可能隨 app 版本改變而失效；遇到解析失敗請附上（去除內容後的）結構資訊回報。本工具與 Novelist 及其開發者無關。
 
 ## 資料與隱私
 
-- 工具不含任何資料庫與範例以外的內容；`assets/example.nov`是完全虛構的範例專案。
+- 工具不含任何資料庫與範例以外的內容；`assets/example.nov` 是完全虛構的範例專案。
 - 你的備份只在本機處理。把備份交給雲端 AI 前，請自行評估該平台的資料政策。
 
 ## 測試
