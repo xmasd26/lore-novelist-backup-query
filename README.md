@@ -1,6 +1,10 @@
 # Novelist Backup Query — AI Agent Skill
 
-把 Novelist 寫作 app 的備份檔（`.nov`）匯入成可查詢的卡片庫，讓 AI 先查你的設定與章節、查不到再聯想。關鍵字搜尋列出所有命中卡片／章節與含關鍵字的片段；標記與 AI 補充是原文外的一層，可匯出成獨立檔，在不同 AI 工具之間沿用。
+把 Novelist 寫作 app 的備份檔（.nov）匯入成可查詢的卡片庫。安裝成功之後，當 AI 輔助使用者寫作時，它會先用這個 Skill 查詢世界背景、人物設定與前文劇情，再開始生成文章，使用者不必重複交代背景設定或前情提要。
+
+關鍵字搜尋列出所有命中卡片／章節與含關鍵字的片段。
+
+安裝本 Skill 可由 AI 進行額外的標記與補充，不影響備份檔原文，可匯出成獨立檔，在不同 AI 工具之間沿用。
 
 > English summary: An Agent Skills–compatible skill that imports a Novelist app backup (`.nov`), searches plot cards and chapters by keyword, and keeps annotations/supplements in a portable, deterministic JSON layer. Python 3 standard library only; no database. Unofficial; not affiliated with Novelist.
 
