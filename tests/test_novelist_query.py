@@ -156,5 +156,27 @@ class ViewerTest(unittest.TestCase):
         self.assertNotIn("https://", page)
 
 
+class OfflineTest(unittest.TestCase):
+    def test_offline_embeds_config_and_import_ui(self):
+        cfg, library = load_example()
+        page = nq.build_viewer(library, None, cfg)
+        self.assertIn("匯入新備份", page)
+        self.assertIn("匯入標記／補充包", page)
+        self.assertIn("buildCards", page)
+        self.assertIn("localStorage", page)
+        # embedded config carries the collection names decided at AI layer
+        for coll in cfg["collections"]:
+            self.assertIn(coll["name"], page)
+
+    def test_apk_template_present_and_offline(self):
+        base = Path(__file__).resolve().parent.parent / "novelist-backup-query"
+        manifest = (base / "assets/android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertNotIn("INTERNET", manifest)
+        self.assertIn('android:allowBackup="false"', manifest)
+        self.assertTrue((base / "assets/android/build-apk.sh").exists())
+        spec = (base / "references/apk-packaging.md").read_text(encoding="utf-8")
+        self.assertIn("iOS 不做", spec)
+
+
 if __name__ == "__main__":
     unittest.main()
