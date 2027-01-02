@@ -473,29 +473,48 @@ VIEWER_TEMPLATE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:1rem;line-height:1.6}
+body{font-family:system-ui,sans-serif;margin:1rem;line-height:1.6;background:#f4f6f8;color:#1c2733}
+@media (prefers-color-scheme:dark){body{background:#20242b;color:#eceff3}.card{background:#2a2f37;border-color:#3d444f}.chip{background:#2a2f37;color:#eceff3}}
 #chips{display:flex;gap:.5rem;overflow-x:auto;padding:.5rem 0}
 .chip{border:1px solid #999;border-radius:1rem;padding:.2rem .8rem;white-space:nowrap;cursor:pointer;background:#fff}
-.chip.hit{background:#dceeff;font-weight:600}
-.chip.active{outline:2px solid #36c}
-.card{border:1px solid #ccc;border-radius:.5rem;padding:.8rem;margin:.6rem 0}
-.supplement{background:#fff7d6;border:1px dashed #c9a227;border-radius:.5rem;padding:.6rem;margin-top:.6rem}
-.tag{background:#eee;border-radius:.5rem;padding:.05rem .5rem;margin-right:.3rem}
+.chip.hit{background:#dceeff;font-weight:600;color:#1c2733}
+.chip.active{outline:2px solid #5b8cc0}
+.card{border:1px solid #ccc;border-radius:.5rem;padding:.8rem;margin:.6rem 0;background:#fff}
+.supplement{background:#fff7d6;border:1px dashed #c9a227;border-radius:.5rem;padding:.6rem;margin-top:.6rem;color:#1c2733}
+.tag{background:#e3eef7;border-radius:.5rem;padding:.05rem .5rem;margin-right:.3rem;color:#1c2733}
 mark{background:#ffe58a}
 pre{white-space:pre-wrap;font-family:inherit}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+button{padding:.35rem .8rem;border-radius:.5rem;border:1px solid #999;cursor:pointer}
+.snippet{color:#5a6b7a}
 </style></head><body>
 <h1>__TITLE__</h1>
+<div class="toolbar">
+<button onclick="document.getElementById('novFile').click()">匯入新備份（.nov）更新資料</button>
+<button onclick="document.getElementById('annFile').click()">匯入標記／補充包</button>
+<button onclick="exportAnnotations()">匯出標記／補充包</button>
+<input id="novFile" type="file" accept=".nov,.json" hidden>
+<input id="annFile" type="file" accept=".json" hidden>
+<span id="status"></span>
+</div>
 <input id="q" type="search" placeholder="關鍵字" style="width:100%;padding:.5rem">
 <div id="chips"></div><div id="results"></div>
 <script>
-const DATA = __DATA__;
+const EMBEDDED = __DATA__;
+const CONFIG = EMBEDDED.config;
+const LS_KEY = "novelist-offline:" + (EMBEDDED.project.id || EMBEDDED.project.title || "project");
+let DATA = loadLocal() || EMBEDDED;
 let active = null, openId = null;
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function textOf(c){return [c.title,c.subtitle,c.body].join("\\n");}
+function loadLocal(){ try{ const s = localStorage.getItem(LS_KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){} }
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function textOf(c){ return [c.title,c.subtitle,c.body,((c.extras||{}).names||[]).join(" "),((c.extras||{}).notes||[]).join(" ")].join("\\n"); }
+function snippetOf(c,q){ if(!q) return ""; const t=textOf(c), i=t.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return "";
+  const s=Math.max(0,i-40), e=Math.min(t.length,i+q.length+40);
+  return (s?"…":"")+esc(t.slice(s,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length,e)).replace(/\\n/g," ")+(e<t.length?"…":""); }
 function render(){
   const q = document.getElementById("q").value.trim();
-  const counts = {};
-  DATA.collections.forEach(c=>counts[c.id]=0);
+  const counts = {}; DATA.collections.forEach(c=>counts[c.id]=0);
   const hits = DATA.cards.filter(c=>!q || textOf(c).toLowerCase().includes(q.toLowerCase()));
   hits.forEach(c=>counts[c.collection]=(counts[c.collection]||0)+1);
   document.getElementById("chips").innerHTML = DATA.collections.map(c=>
@@ -511,25 +530,154 @@ function render(){
     const nav = `<div>${i>0?`<button onclick="jump('${peers[i-1].id}')">上一篇</button>`:""}
       ${i<peers.length-1?`<button onclick="jump('${peers[i+1].id}')">下一篇</button>`:""}</div>`;
     const body = openId===c.id ? `<pre>${esc(c.body)}</pre>${supps}${nav}` : "";
+    const snip = q && openId!==c.id ? `<div class="snippet">${snippetOf(c,q)}</div>` : "";
     return `<div class="card" id="card-${esc(c.id)}"><strong>${esc(c.title)}</strong>
-      <div>${esc(c.subtitle||"")}</div>${tags}
+      <div>${esc(c.subtitle||"")}</div>${tags}${snip}
       <button onclick="toggleOpen('${c.id}')">${openId===c.id?"收起":"展開全文"}</button>${body}</div>`;
   }).join("") || "<p>無命中。</p>";
 }
 function toggle(id){active = active===id?null:id;render();}
 function toggleOpen(id){openId = openId===id?null:id;render();}
-function jump(id){openId=id;render();document.getElementById("card-"+id).scrollIntoView();}
+function jump(id){openId=id;render();const el=document.getElementById("card-"+id); if(el) el.scrollIntoView();}
+/* ---- .nov import in browser: same card-building rules as the Python tool,
+        with the collection configuration fixed when this file was produced ---- */
+function buildCards(data, cfg){
+  const statuses = {}; (data.statuses||[]).forEach(s=>statuses[s.code]=s.title||"");
+  const placement = {}, sections = [];
+  function walk(section, bookTitle, path, order){
+    const here = path.concat([section.title||""]), hereOrder = order.concat([section.ranking||0]);
+    const sceneCodes = (section.section_scenes||[]).map(s=>s.code);
+    sections.push({code:section.code,title:section.title||"",book_title:bookTitle,path:here,order:hereOrder,scene_codes:sceneCodes});
+    (section.section_scenes||[]).forEach(sc=>{ placement[sc.code]={book_title:bookTitle,section_path:here,order:hereOrder.concat([sc.ranking||0])}; });
+    (section.sections||[]).slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).forEach(ch=>walk(ch,bookTitle,here,hereOrder));
+  }
+  (data.books||[]).slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).forEach(b=>
+    (b.sections||[]).slice().sort((a,b2)=>(a.ranking||0)-(b2.ranking||0)).forEach(s=>walk(s,b.title||"",[],[b.ranking||0])));
+  const cards = [];
+  const markers = ((cfg.exclude||{}).markers)||[], fields = ((cfg.exclude||{}).match_fields)||["title","status","subtitle"];
+  function add(card, coll){
+    if(markers.some(m=>m && fields.some(f=>String(card[f]||"").includes(m)))) return;
+    const skipEmpty = coll.skip_empty!==undefined ? coll.skip_empty : ((cfg.exclude||{}).skip_empty!==false);
+    if(skipEmpty && !(card.body.trim()||card.subtitle.trim())) return;
+    cards.push(card);
+  }
+  function mk(id,collection,kind,title,subtitle,body,status,order,source,extras){
+    return {id,collection,kind,title:title||"",subtitle:subtitle||"",body:body||"",status:status||"",order,source,extras:extras||{}};
+  }
+  cfg.collections.forEach(coll=>{
+    const src = coll.source||{};
+    if(src.zone==="plot"){
+      const wanted = src.categories||"*", skip = new Set(src.exclude_categories||[]);
+      (data.categories||[]).slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).forEach(cat=>{
+        if(wanted!=="*" && !wanted.includes(cat.title) && !wanted.includes(cat.code)) return;
+        if(skip.has(cat.title)||skip.has(cat.code)) return;
+        (cat.items||[]).slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).forEach(item=>{
+          const extras={};
+          if(item.item_names) extras.names=item.item_names.slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).map(n=>n.name||"");
+          if(item.item_notes) extras.notes=item.item_notes.slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).map(n=>n.text||"");
+          add(mk("plot:item:"+item.code,coll.id,"plot-item",item.title,item.synopsis,item.text,
+            statuses[item.status]||item.status||"",[cat.ranking||0,item.ranking||0],
+            {zone:"plot",category:cat.title||""},extras),coll);
+        });
+      });
+    } else if(src.zone==="write"){
+      (data.scenes||[]).slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).forEach(scene=>{
+        const place = placement[scene.code];
+        if(src.only_in_organize && !place) return;
+        if(src.not_in_organize && place) return;
+        const extras={};
+        if(scene.scene_notes) extras.notes=scene.scene_notes.slice().sort((a,b)=>(a.ranking||0)-(b.ranking||0)).map(n=>n.text||"");
+        const source={zone:"write"}; if(place){source.book=place.book_title;source.section_path=place.section_path;}
+        add(mk("write:scene:"+scene.code,coll.id,"scene",scene.title,scene.synopsis,scene.text,
+          statuses[scene.status]||scene.status||"",place?place.order:[scene.ranking||0],source,extras),coll);
+      });
+    } else if(src.zone==="organize"){
+      sections.forEach(section=>{
+        if(src.sections_without_scenes && section.scene_codes.length) return;
+        if(src.sections_with_scenes && !section.scene_codes.length) return;
+        const coll2 = Object.assign({},coll); if(coll2.skip_empty===undefined) coll2.skip_empty=false;
+        add(mk("organize:section:"+section.code,coll.id,"section",section.title,
+          section.path.slice(0,-1).join(" / "),"","",section.order,
+          {zone:"organize",book:section.book_title,section_path:section.path}),coll2);
+      });
+    }
+  });
+  return dedupe(cards, cfg);
+}
+function dedupe(cards, cfg){
+  const dup = cfg.duplicates||{}, strategy = dup.strategy||"keep-both";
+  if(strategy==="keep-both") return cards;
+  const groups = {};
+  cards.forEach(c=>{ const k=c.collection+"|"+(dup.key==="id"?c.id:c.title.trim()); (groups[k]=groups[k]||[]).push(c); });
+  const out=[];
+  Object.keys(groups).sort().forEach(k=>{
+    const g=groups[k].slice().sort((a,b)=>JSON.stringify(a.order)<JSON.stringify(b.order)?-1:1);
+    if(g.length===1||strategy==="pick-first") out.push(g[0]);
+    else if(strategy==="pick-last"||strategy==="latest") out.push(g[g.length-1]);
+    else if(strategy==="merge"){ const m=Object.assign({},g[0]); const bodies=[];
+      g.forEach(c=>{ if(c.body&&!bodies.includes(c.body)) bodies.push(c.body); });
+      m.body=bodies.join("\\n\\n"); m.merged_from=g.map(c=>c.id); out.push(m); }
+    else out.push(g[0]);
+  });
+  return out;
+}
+function applyPlacements(){
+  const pl={}; DATA.annotations.forEach(a=>{ if(a.kind==="placement"&&a.collection) pl[a.target_id]=a.collection; });
+  DATA.cards.forEach(c=>{ if(pl[c.id]) c.collection=pl[c.id]; });
+}
+function setStatus(msg){ document.getElementById("status").textContent = msg; }
+document.getElementById("novFile").addEventListener("change", ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  f.text().then(text=>{
+    let data; try{ data=JSON.parse(text); }catch(e){ setStatus("匯入失敗：不是有效的 .nov 備份檔。"); return; }
+    if(!data || !data.categories){ setStatus("匯入失敗：找不到 categories，請確認是 Novelist 備份檔。"); return; }
+    const cards = buildCards(data, CONFIG);
+    cards.sort((a,b)=> a.collection<b.collection?-1:a.collection>b.collection?1:(JSON.stringify(a.order)<JSON.stringify(b.order)?-1:1));
+    DATA = {project:{id:data.code||"",title:data.title||"",description:data.description||""},
+            collections:CONFIG.collections.map(c=>({id:c.id,name:c.name||c.id})),
+            cards:cards, annotations:DATA.annotations, config:CONFIG};
+    applyPlacements(); saveLocal(); active=null; openId=null; render();
+    setStatus("已更新資料："+cards.length+" 張卡片（分類設定沿用產出時定好的設定，標記／補充保留）。");
+  });
+});
+document.getElementById("annFile").addEventListener("change", ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  f.text().then(text=>{
+    let doc; try{ doc=JSON.parse(text); }catch(e){ setStatus("匯入失敗：標記檔不是有效 JSON。"); return; }
+    if(doc.format!=="novelist-query-annotations"){ setStatus("匯入失敗：不是標記／補充包格式。"); return; }
+    const byId={}; DATA.annotations.forEach(a=>byId[a.id]=a);
+    let added=0, updated=0;
+    (doc.annotations||[]).forEach(a=>{
+      if(!byId[a.id]){ byId[a.id]=a; added++; }
+      else if((a.updated_at||"")>(byId[a.id].updated_at||"")){ byId[a.id]=a; updated++; }
+    });
+    DATA.annotations = Object.values(byId).sort((a,b)=>a.id<b.id?-1:1);
+    applyPlacements(); saveLocal(); render();
+    setStatus("標記／補充包已匯入：新增 "+added+"、更新 "+updated+"。");
+  });
+});
+function exportAnnotations(){
+  const doc={format:"novelist-query-annotations",format_version:1,
+    project_id:DATA.project.id||"",
+    annotations:DATA.annotations.slice().sort((a,b)=>a.id<b.id?-1:1)};
+  const blob=new Blob([JSON.stringify(doc,null,2)+"\\n"],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="annotations.json"; a.click(); URL.revokeObjectURL(a.href);
+}
 document.getElementById("q").addEventListener("input",render);
-render();
+applyPlacements(); render();
 </script></body></html>
 """
 
 
-def build_viewer(library, annotations=None):
+def build_viewer(library, annotations=None, config=None):
+    cfg = config or json.loads(json.dumps(DEFAULT_CONFIG))
     data = {
+        "project": library.get("project", {}),
         "collections": library["collections"],
         "cards": library["cards"],
         "annotations": (annotations or {}).get("annotations", []),
+        "config": cfg,
     }
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     title = html.escape(library["project"].get("title") or "Novelist 查詢")
@@ -591,8 +739,15 @@ def main(argv=None):
     p.add_argument("annotations")
     p.add_argument("--out", required=True)
 
-    p = sub.add_parser("viewer", help="產生單檔 HTML 檢視器")
+    p = sub.add_parser("viewer", help="產生單檔 HTML 離線查詢工具")
     p.add_argument("library")
+    p.add_argument("--annotations")
+    p.add_argument("--config", help="分類設定，內嵌進離線版供日後匯入新備份")
+    p.add_argument("--out", required=True)
+
+    p = sub.add_parser("offline", help="匯入 .nov 直接產出單檔 HTML 離線查詢工具")
+    p.add_argument("nov")
+    p.add_argument("--config")
     p.add_argument("--annotations")
     p.add_argument("--out", required=True)
 
@@ -660,8 +815,20 @@ def main(argv=None):
         anns = load_json(args.annotations) if args.annotations else None
         if anns:
             library = apply_placements(library, anns)
-        Path(args.out).write_text(build_viewer(library, anns), encoding="utf-8")
+        Path(args.out).write_text(
+            build_viewer(library, anns, load_config(args.config)),
+            encoding="utf-8")
         print(args.out)
+    elif args.cmd == "offline":
+        cfg = load_config(args.config)
+        library, _report = import_nov(args.nov, cfg)
+        anns = load_json(args.annotations) if args.annotations else None
+        if anns:
+            library = apply_placements(library, anns)
+        Path(args.out).write_text(build_viewer(library, anns, cfg),
+                                  encoding="utf-8")
+        print(json.dumps({"out": args.out, "cards": len(library["cards"])},
+                         ensure_ascii=False))
     return 0
 
 
